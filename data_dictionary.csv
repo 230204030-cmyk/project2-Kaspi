@@ -1,0 +1,18 @@
+column,meaning,type,unit,allowed_range,missing_value_code
+order_id,Anonymous order number (simulated),text,-,K26-00001 to K26-03000,none
+order_date,Date the order was placed,date,YYYY-MM-DD,2026-01-01 to 2026-06-30,none (unparsed dates would be NaT; none found)
+month,Month number of order_date,integer,month,1-6,none
+seller_id,Anonymous seller code (simulated; 60 sellers),text,-,S001-S060,empty = unknown (kept)
+category,Product category (6 groups; assumed mapping to commission level),categorical,-,6 names in data_note.pdf,none
+commission_pct,Kaspi commission for the category (one of the 3 real levels 12.5 / 7.3 / 15.5 incl. VAT),numeric,% of order value,7.3-15.5,none
+order_value,Order value paid by the buyer,numeric,tenge (no VAT treatment),10-80000 in clean file,raw: empty / N/A / -999 -> removed if impossible
+order_band,Order-size group used by the tariff table,categorical,tenge,<1k / 1-3k / 3-5k / 5-10k / 10k+,none
+weight_kg,Parcel weight (tariff table used covers up to 5 kg),numeric,kg,0.05-5.0,raw: empty / n/a / -999 -> left empty in clean file
+delivery_type,Delivery option chosen,categorical,-,City / Kazakhstan / Express,empty -> row dropped
+delivery_fee,Seller delivery fee rebuilt from the official 2026 tariff,numeric,tenge ex-VAT,49-1699,none (recomputed)
+cogs,Seller cost of goods for the order (simulated),numeric,tenge,>0,raw: empty / N/A / -999 -> row dropped
+commission_kzt,order_value x commission_pct / 100,numeric,tenge,>0,none
+net_profit_kzt,order_value - cogs - commission_kzt - delivery_fee,numeric,tenge,can be negative,none
+delivery_share_pct,delivery_fee / order_value x 100,numeric,% of order value,0.06-100,none
+net_margin_pct,net_profit_kzt / order_value x 100,numeric,% of order value,can be negative,none
+loss_flag,1 if net_profit_kzt <= 0 else 0 (target for H0 pair 2),binary,-,0 or 1,none
